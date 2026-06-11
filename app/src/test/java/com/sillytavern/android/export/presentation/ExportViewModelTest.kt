@@ -5,9 +5,11 @@ import com.sillytavern.android.export.domain.model.ExportFormat
 import com.sillytavern.android.export.domain.usecase.ExportConversationUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -59,12 +61,19 @@ class ExportViewModelTest {
         )
         val format = ExportFormat.JSON
         val file = mockk<File>()
+        val deferred = CompletableDeferred<Result<File>>()
 
-        coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.success(file)
+        coEvery { exportConversationUseCase(conversationId, messages, format) } coAnswers { deferred.await() }
 
         viewModel.exportConversation(conversationId, messages, format)
+        advanceUntilIdle()
 
         assertEquals(true, viewModel.isExporting.value)
+
+        deferred.complete(Result.success(file))
+        advanceUntilIdle()
+
+        assertEquals(false, viewModel.isExporting.value)
     }
 
     @Test
@@ -79,7 +88,7 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.success(file)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         assertEquals(false, viewModel.isExporting.value)
     }
@@ -96,7 +105,7 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.success(file)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         assertEquals(file, viewModel.exportedFile.value)
     }
@@ -113,7 +122,7 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.failure(exception)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         assertEquals("Export failed", viewModel.error.value)
     }
@@ -130,7 +139,7 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.failure(exception)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         viewModel.clearError()
 
@@ -149,7 +158,7 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.success(file)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         viewModel.clearExportedFile()
 
@@ -169,11 +178,12 @@ class ExportViewModelTest {
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.failure(exception)
 
         viewModel.exportConversation(conversationId, messages, format)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         coEvery { exportConversationUseCase(conversationId, messages, format) } returns Result.success(file)
 
         viewModel.exportConversation(conversationId, messages, format)
+        advanceUntilIdle()
 
         assertNull(viewModel.error.value)
     }

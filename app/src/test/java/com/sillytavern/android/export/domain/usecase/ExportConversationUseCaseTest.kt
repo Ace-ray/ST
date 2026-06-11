@@ -4,6 +4,7 @@ import com.sillytavern.android.core.domain.model.MessageEntity
 import com.sillytavern.android.export.data.ExportRepository
 import com.sillytavern.android.export.domain.model.ExportFormat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -70,6 +71,6 @@ class ExportConversationUseCaseTest {
 
         useCase(conversationId, messages, format)
 
-        coEvery { exportRepository.exportConversation(conversationId, messages, format) }
+        coVerify(exactly = 1) { exportRepository.exportConversation(conversationId, messages, format) }
     }
 }
