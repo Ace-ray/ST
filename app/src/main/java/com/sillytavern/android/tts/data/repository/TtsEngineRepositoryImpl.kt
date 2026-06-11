@@ -7,7 +7,6 @@ import com.sillytavern.android.tts.domain.repository.TtsEngineRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 
 class TtsEngineRepositoryImpl(
     private val ttsSettings: TtsSettings
