@@ -7,9 +7,9 @@ import androidx.room.RoomDatabase
 import com.sillytavern.android.core.data.local.dao.CharacterDao
 import com.sillytavern.android.core.data.local.dao.ConversationDao
 import com.sillytavern.android.core.data.local.dao.MessageDao
-import com.sillytavern.android.core.data.local.entity.CharacterEntity
-import com.sillytavern.android.core.data.local.entity.ConversationEntity
-import com.sillytavern.android.core.data.local.entity.MessageEntity
+import com.sillytavern.android.core.domain.model.CharacterEntity
+import com.sillytavern.android.core.domain.model.ConversationEntity
+import com.sillytavern.android.core.domain.model.MessageEntity
 
 @Database(
     entities = [

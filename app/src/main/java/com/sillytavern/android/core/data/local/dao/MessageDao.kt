@@ -5,7 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.sillytavern.android.core.data.local.entity.MessageEntity
+import com.sillytavern.android.core.domain.model.MessageEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

@@ -1,4 +1,4 @@
-package com.sillytavern.android.core.data.local.entity
+package com.sillytavern.android.core.domain.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

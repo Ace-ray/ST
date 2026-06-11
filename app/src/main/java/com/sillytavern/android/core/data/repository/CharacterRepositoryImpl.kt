@@ -1,7 +1,7 @@
 package com.sillytavern.android.core.data.repository
 
 import com.sillytavern.android.core.data.local.dao.CharacterDao
-import com.sillytavern.android.core.data.local.entity.CharacterEntity
+import com.sillytavern.android.core.domain.model.CharacterEntity
 import com.sillytavern.android.core.domain.repository.CharacterRepository
 import kotlinx.coroutines.flow.Flow
 

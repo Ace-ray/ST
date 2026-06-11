@@ -1,6 +1,6 @@
 package com.sillytavern.android.core.domain.repository
 
-import com.sillytavern.android.core.data.local.entity.ConversationEntity
+import com.sillytavern.android.core.domain.model.ConversationEntity
 import kotlinx.coroutines.flow.Flow
 
 interface ConversationRepository {

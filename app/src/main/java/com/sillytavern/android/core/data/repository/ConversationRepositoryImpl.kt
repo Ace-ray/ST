@@ -1,7 +1,7 @@
 package com.sillytavern.android.core.data.repository
 
 import com.sillytavern.android.core.data.local.dao.ConversationDao
-import com.sillytavern.android.core.data.local.entity.ConversationEntity
+import com.sillytavern.android.core.domain.model.ConversationEntity
 import com.sillytavern.android.core.domain.repository.ConversationRepository
 import kotlinx.coroutines.flow.Flow
 

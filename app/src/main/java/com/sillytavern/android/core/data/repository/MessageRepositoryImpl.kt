@@ -1,7 +1,7 @@
 package com.sillytavern.android.core.data.repository
 
 import com.sillytavern.android.core.data.local.dao.MessageDao
-import com.sillytavern.android.core.data.local.entity.MessageEntity
+import com.sillytavern.android.core.domain.model.MessageEntity
 import com.sillytavern.android.core.domain.repository.MessageRepository
 import kotlinx.coroutines.flow.Flow
 

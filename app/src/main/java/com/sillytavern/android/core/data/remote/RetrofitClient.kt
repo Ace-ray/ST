@@ -21,18 +21,25 @@ object RetrofitClient {
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    @Volatile
     private var retrofit: Retrofit? = null
+
+    @Volatile
     private var currentBaseUrl: String = DEFAULT_BASE_URL
 
     fun getOpenAIApi(baseUrl: String = DEFAULT_BASE_URL): OpenAIApi {
-        if (baseUrl != currentBaseUrl || retrofit == null) {
-            currentBaseUrl = baseUrl
-            retrofit = Retrofit.Builder()
-                .baseUrl(baseUrl)
-                .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-        }
-        return retrofit!!.create(OpenAIApi::class.java)
+        return retrofit?.let {
+            if (baseUrl == currentBaseUrl) it else null
+        } ?: synchronized(this) {
+            if (baseUrl != currentBaseUrl || retrofit == null) {
+                currentBaseUrl = baseUrl
+                retrofit = Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    .client(okHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+            }
+            retrofit!!
+        }.create(OpenAIApi::class.java)
     }
 }
