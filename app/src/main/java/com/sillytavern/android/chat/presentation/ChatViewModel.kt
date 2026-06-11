@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sillytavern.android.core.domain.model.MessageEntity
 import com.sillytavern.android.core.domain.repository.MessageRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,8 @@ class ChatViewModel(
 
     private val _inputText = MutableStateFlow("")
     val inputText: StateFlow<String> = _inputText.asStateFlow()
+
+    private var inputDebounceJob: Job? = null
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -37,6 +40,8 @@ class ChatViewModel(
 
     fun updateInputText(text: String) {
         _inputText.value = text
+        inputDebounceJob?.cancel()
+        // 如果需要防抖动，可以在这里添加
     }
 
     fun sendMessage() {

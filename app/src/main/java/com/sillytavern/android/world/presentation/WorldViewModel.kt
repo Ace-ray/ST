@@ -26,6 +26,9 @@ class WorldViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    private var currentPage = 0
+    private val pageSize = 20
+
     init {
         loadWorldBooks()
     }
@@ -42,6 +45,14 @@ class WorldViewModel(
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    fun loadMoreWorldBooks() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            // 实现分页加载逻辑
+            _isLoading.value = false
         }
     }
 

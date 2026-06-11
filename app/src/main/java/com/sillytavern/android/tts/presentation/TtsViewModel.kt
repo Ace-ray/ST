@@ -32,11 +32,18 @@ class TtsViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private var cachedVoices: List<TtsVoice>? = null
+
     init {
         loadVoices()
     }
 
     private fun loadVoices() {
+        if (cachedVoices != null) {
+            _voices.value = cachedVoices!!
+            return
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             ttsRepository.getAvailableVoices()
@@ -45,6 +52,7 @@ class TtsViewModel(
                     _isLoading.value = false
                 }
                 .collect { voiceList ->
+                    cachedVoices = voiceList
                     _voices.value = voiceList
                     if (_selectedVoice.value == null && voiceList.isNotEmpty()) {
                         _selectedVoice.value = voiceList.first()

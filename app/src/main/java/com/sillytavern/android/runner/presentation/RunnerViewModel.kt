@@ -30,6 +30,8 @@ class RunnerViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    private val scriptCache = mutableMapOf<String, String>()
+
     init {
         loadScripts()
     }
@@ -52,10 +54,19 @@ class RunnerViewModel(
             _error.value = null
             _consoleOutput.value = ""
 
+            // 检查缓存
+            val cachedOutput = scriptCache[scriptName]
+            if (cachedOutput != null) {
+                _consoleOutput.value = cachedOutput
+                _isExecuting.value = false
+                return@launch
+            }
+
             try {
                 val result = executeScriptUseCase(scriptName)
                 result.fold(
                     onSuccess = { output ->
+                        scriptCache[scriptName] = output
                         _consoleOutput.value = output
                     },
                     onFailure = { exception ->
