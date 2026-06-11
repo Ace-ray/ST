@@ -1,5 +1,6 @@
 package com.sillytavern.android.tts.domain.repository
 
+import com.sillytavern.android.tts.domain.model.TtsVoice
 import kotlinx.coroutines.flow.Flow
 import okhttp3.ResponseBody
 
@@ -23,4 +24,12 @@ interface TtsRepository {
      * @return [ResponseBody] containing the audio data. Caller MUST close this.
      */
     suspend fun createSpeech(authorization: String, text: String): ResponseBody
+
+    fun getAvailableVoices(): Flow<List<TtsVoice>>
+
+    suspend fun speak(text: String, voiceId: String?, rate: Float, pitch: Float)
+
+    suspend fun stop()
+
+    suspend fun isSpeaking(): Boolean
 }
