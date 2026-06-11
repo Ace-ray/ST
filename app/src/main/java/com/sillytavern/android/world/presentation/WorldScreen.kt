@@ -55,7 +55,7 @@ fun WorldScreen(
             } else {
                 WorldBookList(
                     worldBooks = worldBooks,
-                    onWorldBookClick = { viewModel.selectWorldBook(it) }
+                    onWorldBookClick = { /* TODO: Navigate to world book detail */ }
                 )
             }
         }

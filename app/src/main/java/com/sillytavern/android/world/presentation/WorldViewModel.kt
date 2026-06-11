@@ -4,23 +4,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sillytavern.android.world.domain.model.WorldBook
 import com.sillytavern.android.world.domain.repository.WorldBookRepository
+import com.sillytavern.android.world.domain.usecase.CreateWorldBookUseCase
+import com.sillytavern.android.world.domain.usecase.GetWorldBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class WorldViewModel(
+    private val getWorldBooksUseCase: GetWorldBooksUseCase,
+    private val createWorldBookUseCase: CreateWorldBookUseCase,
     private val worldBookRepository: WorldBookRepository
 ) : ViewModel() {
 
     private val _worldBooks = MutableStateFlow<List<WorldBook>>(emptyList())
     val worldBooks: StateFlow<List<WorldBook>> = _worldBooks.asStateFlow()
 
-    private val _selectedWorldBook = MutableStateFlow<WorldBook?>(null)
-    val selectedWorldBook: StateFlow<WorldBook?> = _selectedWorldBook.asStateFlow()
-
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
         loadWorldBooks()
@@ -29,30 +33,40 @@ class WorldViewModel(
     private fun loadWorldBooks() {
         viewModelScope.launch {
             _isLoading.value = true
-            worldBookRepository.getAllWorldBooks().collect { books ->
-                _worldBooks.value = books
+            try {
+                getWorldBooksUseCase().collect { books ->
+                    _worldBooks.value = books
+                }
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Failed to load world books"
+            } finally {
                 _isLoading.value = false
             }
         }
     }
 
-    fun selectWorldBook(worldBook: WorldBook) {
-        _selectedWorldBook.value = worldBook
-    }
-
     fun createWorldBook(name: String, description: String) {
         viewModelScope.launch {
-            val worldBook = WorldBook(name = name, description = description)
-            worldBookRepository.createWorldBook(worldBook)
+            try {
+                val worldBook = WorldBook(name = name, description = description)
+                createWorldBookUseCase(worldBook)
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Failed to create world book"
+            }
         }
     }
 
     fun deleteWorldBook(worldBook: WorldBook) {
         viewModelScope.launch {
-            worldBookRepository.deleteWorldBook(worldBook)
-            if (_selectedWorldBook.value?.id == worldBook.id) {
-                _selectedWorldBook.value = null
+            try {
+                worldBookRepository.deleteWorldBook(worldBook)
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Failed to delete world book"
             }
         }
+    }
+
+    fun clearError() {
+        _error.value = null
     }
 }
