@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SillyTavern</string>
+    <string name="tab_chat">聊天</string>
+    <string name="tab_characters">角色</string>
+    <string name="tab_world">世界</string>
+    <string name="tab_settings">设置</string>
+    <string name="new_chat">新建对话</string>
+    <string name="new_character">新建角色</string>
+    <string name="search_hint">搜索...</string>
+    <string name="settings_title">设置</string>
+    <string name="api_settings">API设置</string>
+    <string name="tts_settings">语音设置</string>
+    <string name="theme_settings">主题设置</string>
+    <string name="data_management">数据管理</string>
+</resources>
