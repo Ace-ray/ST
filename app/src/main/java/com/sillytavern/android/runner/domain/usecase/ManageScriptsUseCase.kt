@@ -9,6 +9,10 @@ class ManageScriptsUseCase(private val scriptRepository: ScriptRepository) {
         return scriptRepository.getAllScripts()
     }
 
+    suspend fun getScript(name: String): Script? {
+        return scriptRepository.getScript(name)
+    }
+
     suspend fun saveScript(script: Script) {
         scriptRepository.saveScript(script)
     }
