@@ -69,7 +69,9 @@ fun CharacterScreen(
 
             CharacterEditor(
                 character = selectedCharacter,
-                onCharacterChange = { /* Handle character changes */ }
+                onCharacterChange = { updatedCharacter ->
+                    viewModel.updateCharacter(updatedCharacter)
+                }
             )
         }
     }

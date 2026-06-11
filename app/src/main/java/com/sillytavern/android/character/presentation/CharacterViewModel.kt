@@ -60,6 +60,12 @@ class CharacterViewModel(
         }
     }
 
+    fun updateCharacter(character: Character) {
+        viewModelScope.launch {
+            characterRepository.updateCharacter(character)
+        }
+    }
+
     fun deleteCharacter(character: Character) {
         viewModelScope.launch {
             characterRepository.deleteCharacter(character)
