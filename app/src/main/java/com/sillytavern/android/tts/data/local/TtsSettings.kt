@@ -10,15 +10,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-val Context.ttsDataStore: DataStore<Preferences> by preferencesDataStore(name = "tts_settings")
+internal val Context.ttsDataStore: DataStore<Preferences> by preferencesDataStore(name = "tts_settings")
 
 class TtsSettings(private val context: Context) {
-    companion object {
-        private val VOICE_ID = stringPreferencesKey("voice_id")
-        private val SPEECH_RATE = floatPreferencesKey("speech_rate")
-        private val PITCH = floatPreferencesKey("pitch")
-    }
-
     val voiceId: Flow<String?> = context.ttsDataStore.data.map { preferences ->
         preferences[VOICE_ID]
     }
@@ -38,14 +32,27 @@ class TtsSettings(private val context: Context) {
     }
 
     suspend fun setSpeechRate(rate: Float) {
+        val clamped = rate.coerceIn(MIN_SPEECH_RATE, MAX_SPEECH_RATE)
         context.ttsDataStore.edit { preferences ->
-            preferences[SPEECH_RATE] = rate
+            preferences[SPEECH_RATE] = clamped
         }
     }
 
     suspend fun setPitch(pitch: Float) {
+        val clamped = pitch.coerceIn(MIN_PITCH, MAX_PITCH)
         context.ttsDataStore.edit { preferences ->
-            preferences[PITCH] = pitch
+            preferences[PITCH] = clamped
         }
+    }
+
+    companion object {
+        private val VOICE_ID = stringPreferencesKey("voice_id")
+        private val SPEECH_RATE = floatPreferencesKey("speech_rate")
+        private val PITCH = floatPreferencesKey("pitch")
+
+        const val MIN_SPEECH_RATE = 0.25f
+        const val MAX_SPEECH_RATE = 4.0f
+        const val MIN_PITCH = 0.25f
+        const val MAX_PITCH = 4.0f
     }
 }
