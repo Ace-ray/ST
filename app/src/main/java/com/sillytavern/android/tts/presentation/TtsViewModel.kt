@@ -2,8 +2,11 @@ package com.sillytavern.android.tts.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sillytavern.android.tts.domain.model.TtsEngine
 import com.sillytavern.android.tts.domain.model.TtsVoice
+import com.sillytavern.android.tts.domain.repository.TtsEngineRepository
 import com.sillytavern.android.tts.domain.repository.TtsRepository
+import com.sillytavern.android.tts.domain.usecase.GetTtsEnginesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +14,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class TtsViewModel(
-    private val ttsRepository: TtsRepository
+    private val ttsRepository: TtsRepository,
+    private val ttsEngineRepository: TtsEngineRepository,
+    private val getTtsEnginesUseCase: GetTtsEnginesUseCase
 ) : ViewModel() {
 
     private val _voices = MutableStateFlow<List<TtsVoice>>(emptyList())
@@ -19,6 +24,12 @@ class TtsViewModel(
 
     private val _selectedVoice = MutableStateFlow<TtsVoice?>(null)
     val selectedVoice: StateFlow<TtsVoice?> = _selectedVoice.asStateFlow()
+
+    private val _engines = MutableStateFlow<List<TtsEngine>>(emptyList())
+    val engines: StateFlow<List<TtsEngine>> = _engines.asStateFlow()
+
+    private val _selectedEngine = MutableStateFlow<TtsEngine?>(null)
+    val selectedEngine: StateFlow<TtsEngine?> = _selectedEngine.asStateFlow()
 
     private val _speechRate = MutableStateFlow(1.0f)
     val speechRate: StateFlow<Float> = _speechRate.asStateFlow()
@@ -35,7 +46,29 @@ class TtsViewModel(
     private var cachedVoices: List<TtsVoice>? = null
 
     init {
+        loadEngines()
         loadVoices()
+    }
+
+    private fun loadEngines() {
+        viewModelScope.launch {
+            getTtsEnginesUseCase()
+                .catch { _engines.value = emptyList() }
+                .collect { engineList ->
+                    _engines.value = engineList
+                    if (_selectedEngine.value == null) {
+                        _selectedEngine.value = ttsEngineRepository.getSelectedEngine()
+                            ?: engineList.firstOrNull()
+                    }
+                }
+        }
+    }
+
+    fun selectEngine(engine: TtsEngine) {
+        _selectedEngine.value = engine
+        viewModelScope.launch {
+            ttsEngineRepository.setSelectedEngine(engine.id)
+        }
     }
 
     private fun loadVoices() {

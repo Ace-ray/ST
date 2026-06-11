@@ -58,5 +58,10 @@ fun AppNavigation(
         composable(Screen.Settings.route) {
             // 设置界面将在后续任务中实现
         }
+
+        composable(Screen.Tts.route) {
+            // TODO: 通过依赖注入获取ViewModel
+            // TtsScreen(viewModel = viewModel)
+        }
     }
 }

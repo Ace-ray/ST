@@ -12,4 +12,5 @@ sealed class Screen(val route: String) {
     }
     object World : Screen("world")
     object Settings : Screen("settings")
+    object Tts : Screen("tts")
 }

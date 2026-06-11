@@ -1,7 +1,11 @@
 package com.sillytavern.android.tts.presentation
 
+import com.sillytavern.android.tts.domain.model.TtsEngine
+import com.sillytavern.android.tts.domain.model.TtsEngineType
 import com.sillytavern.android.tts.domain.model.TtsVoice
+import com.sillytavern.android.tts.domain.repository.TtsEngineRepository
 import com.sillytavern.android.tts.domain.repository.TtsRepository
+import com.sillytavern.android.tts.domain.usecase.GetTtsEnginesUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -23,14 +27,20 @@ import org.junit.Test
 class TtsViewModelTest {
     private lateinit var viewModel: TtsViewModel
     private lateinit var ttsRepository: TtsRepository
+    private lateinit var ttsEngineRepository: TtsEngineRepository
+    private lateinit var getTtsEnginesUseCase: GetTtsEnginesUseCase
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         ttsRepository = mockk()
+        ttsEngineRepository = mockk()
+        getTtsEnginesUseCase = GetTtsEnginesUseCase(ttsEngineRepository)
         coEvery { ttsRepository.getAvailableVoices() } returns flowOf(emptyList())
-        viewModel = TtsViewModel(ttsRepository)
+        coEvery { ttsEngineRepository.getAvailableEngines() } returns flowOf(emptyList())
+        coEvery { ttsEngineRepository.getSelectedEngine() } returns null
+        viewModel = TtsViewModel(ttsRepository, ttsEngineRepository, getTtsEnginesUseCase)
     }
 
     @After
@@ -142,5 +152,17 @@ class TtsViewModelTest {
     @Test
     fun `initial isSpeaking should be false`() {
         assertEquals(false, viewModel.isSpeaking.value)
+    }
+
+    @Test
+    fun `selectEngine should update selectedEngine and save to repository`() = runTest {
+        val engine = TtsEngine(id = "system", name = "系统TTS", type = TtsEngineType.SYSTEM)
+        coEvery { ttsEngineRepository.setSelectedEngine("system") } returns Unit
+
+        viewModel.selectEngine(engine)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(engine, viewModel.selectedEngine.value)
+        coVerify { ttsEngineRepository.setSelectedEngine("system") }
     }
 }
