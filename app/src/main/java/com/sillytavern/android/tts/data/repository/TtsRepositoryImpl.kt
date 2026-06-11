@@ -3,9 +3,11 @@ package com.sillytavern.android.tts.data.repository
 import com.sillytavern.android.tts.data.local.TtsSettings
 import com.sillytavern.android.tts.data.remote.OnlineTtsApi
 import com.sillytavern.android.tts.data.remote.TtsRequest
+import com.sillytavern.android.tts.domain.model.TtsVoice
 import com.sillytavern.android.tts.domain.repository.TtsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import okhttp3.ResponseBody
 
 class TtsRepositoryImpl(
@@ -44,5 +46,19 @@ class TtsRepositoryImpl(
         )
 
         return onlineTtsApi.createSpeech(authorization, request)
+    }
+
+    override fun getAvailableVoices(): Flow<List<TtsVoice>> = flowOf(emptyList())
+
+    override suspend fun speak(text: String, voiceId: String?, rate: Float, pitch: Float) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun stop() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun isSpeaking(): Boolean {
+        TODO("Not yet implemented")
     }
 }
