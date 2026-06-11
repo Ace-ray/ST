@@ -52,17 +52,19 @@ class RunnerViewModel(
             _error.value = null
             _consoleOutput.value = ""
 
-            val result = executeScriptUseCase(scriptName)
-            result.fold(
-                onSuccess = { output ->
-                    _consoleOutput.value = output
-                },
-                onFailure = { exception ->
-                    _error.value = exception.message
-                }
-            )
-
-            _isExecuting.value = false
+            try {
+                val result = executeScriptUseCase(scriptName)
+                result.fold(
+                    onSuccess = { output ->
+                        _consoleOutput.value = output
+                    },
+                    onFailure = { exception ->
+                        _error.value = exception.message
+                    }
+                )
+            } finally {
+                _isExecuting.value = false
+            }
         }
     }
 
