@@ -7,6 +7,7 @@ import com.sillytavern.android.tts.domain.repository.TtsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class TtsViewModel(
@@ -28,18 +29,28 @@ class TtsViewModel(
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
 
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
     init {
         loadVoices()
     }
 
     private fun loadVoices() {
         viewModelScope.launch {
-            ttsRepository.getAvailableVoices().collect { voiceList ->
-                _voices.value = voiceList
-                if (_selectedVoice.value == null && voiceList.isNotEmpty()) {
-                    _selectedVoice.value = voiceList.first()
+            _isLoading.value = true
+            ttsRepository.getAvailableVoices()
+                .catch { e ->
+                    _voices.value = emptyList()
+                    _isLoading.value = false
                 }
-            }
+                .collect { voiceList ->
+                    _voices.value = voiceList
+                    if (_selectedVoice.value == null && voiceList.isNotEmpty()) {
+                        _selectedVoice.value = voiceList.first()
+                    }
+                    _isLoading.value = false
+                }
         }
     }
 
@@ -58,13 +69,16 @@ class TtsViewModel(
     fun speak(text: String) {
         viewModelScope.launch {
             _isSpeaking.value = true
-            ttsRepository.speak(
-                text = text,
-                voiceId = _selectedVoice.value?.id,
-                rate = _speechRate.value,
-                pitch = _pitch.value
-            )
-            _isSpeaking.value = false
+            try {
+                ttsRepository.speak(
+                    text = text,
+                    voiceId = _selectedVoice.value?.id,
+                    rate = _speechRate.value,
+                    pitch = _pitch.value
+                )
+            } finally {
+                _isSpeaking.value = false
+            }
         }
     }
 
