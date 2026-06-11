@@ -19,6 +19,9 @@ interface WorldEntryDao {
     @Insert
     suspend fun insertEntry(entry: WorldEntryEntity): Long
 
+    @Insert
+    suspend fun insertEntries(entries: List<WorldEntryEntity>)
+
     @Update
     suspend fun updateEntry(entry: WorldEntryEntity)
 

@@ -10,20 +10,32 @@ import com.sillytavern.android.core.data.local.dao.MessageDao
 import com.sillytavern.android.core.domain.model.CharacterEntity
 import com.sillytavern.android.core.domain.model.ConversationEntity
 import com.sillytavern.android.core.domain.model.MessageEntity
+import com.sillytavern.android.world.data.local.dao.CharacterRelationDao
+import com.sillytavern.android.world.data.local.dao.WorldBookDao
+import com.sillytavern.android.world.data.local.dao.WorldEntryDao
+import com.sillytavern.android.world.data.local.entity.CharacterRelationEntity
+import com.sillytavern.android.world.data.local.entity.WorldBookEntity
+import com.sillytavern.android.world.data.local.entity.WorldEntryEntity
 
 @Database(
     entities = [
         CharacterEntity::class,
         ConversationEntity::class,
-        MessageEntity::class
+        MessageEntity::class,
+        WorldBookEntity::class,
+        WorldEntryEntity::class,
+        CharacterRelationEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun characterDao(): CharacterDao
     abstract fun conversationDao(): ConversationDao
     abstract fun messageDao(): MessageDao
+    abstract fun worldBookDao(): WorldBookDao
+    abstract fun worldEntryDao(): WorldEntryDao
+    abstract fun characterRelationDao(): CharacterRelationDao
 
     companion object {
         @Volatile
@@ -35,7 +47,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "sillytavern_database"
-                ).build()
+                ).fallbackToDestructiveMigration().build()
                 INSTANCE = instance
                 instance
             }

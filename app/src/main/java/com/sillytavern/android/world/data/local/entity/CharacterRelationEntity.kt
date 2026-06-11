@@ -1,9 +1,13 @@
 package com.sillytavern.android.world.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "character_relations")
+@Entity(
+    tableName = "character_relations",
+    indices = [Index("character1Id"), Index("character2Id")]
+)
 data class CharacterRelationEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
